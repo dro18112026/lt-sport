@@ -4,6 +4,7 @@ import { IconoCalendario, IconoChevron, IconoGrupo, IconoReloj } from "./iconos"
 import { DEPORTES, ESTILO_DEPORTE, fechaCorta, horario, tipoDeporte } from "../lib/deportes";
 import { fotoAro } from "../lib/fotos";
 import { estadoPartido } from "../lib/horas";
+import { useCerrarConAtras } from "../lib/ruta";
 
 // Foto que se funde con el fondo, detrás de lo alto de una pantalla. Es decorativa.
 // El contenedor debe ser "relative" y el contenido que va encima también.
@@ -156,6 +157,7 @@ export function SinResultados({ texto, boton, onClick }) {
 // "onConfirmar" devuelve un mensaje de error, o null si salió bien.
 export function AccionConfirmada({ texto, pregunta, textoSi, onConfirmar }) {
   const [paso, setPaso] = useState("inicio"); // "inicio" | "confirmar" | "enviando"
+  useCerrarConAtras(paso === "confirmar", () => setPaso("inicio"));
   const [error, setError] = useState("");
 
   const confirmar = async () => {

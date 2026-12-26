@@ -2,11 +2,13 @@ import { useState } from "react";
 import { fechaCorta, horario } from "../../lib/deportes";
 import { claseSecundario } from "../../lib/estilos";
 import { formatoCLP, iniciales } from "../../lib/formato";
+import { useCerrarConAtras } from "../../lib/ruta";
 
 // onResponder(reserva, "confirmed" | "rejected") devuelve un mensaje de error, o null.
 // Si sale bien, la solicitud desaparece sola de la lista.
 export default function TarjetaSolicitud({ reserva, onResponder }) {
   const [paso, setPaso] = useState("inicio"); // "inicio" | "rechazar" | "enviando"
+  useCerrarConAtras(paso === "rechazar", () => setPaso("inicio"));
   const [error, setError] = useState("");
   const jugador = reserva.profiles;
 

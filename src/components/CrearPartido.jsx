@@ -11,6 +11,7 @@ import { formatoCLP, miles } from "../lib/formato";
 import { puntoDe } from "../lib/geo";
 import { chileRegions } from "../data/chileCities";
 import { CANCHAS } from "../data/canchas";
+import { useCerrarConAtras } from "../lib/ruta";
 
 const OPCIONES_DEPORTE = ["Fútbol", "Fútbol 7", "Básquet", "Vóley", "Pádel", "Tenis"];
 const MIN_JUGADORES = 2;
@@ -167,6 +168,7 @@ export default function CrearPartido({
   const [precio, setPrecio] = useState(iniciales?.precio ?? ""); // solo dígitos, en pesos
   const [descripcion, setDescripcion] = useState(iniciales?.descripcion ?? "");
   const [abierto, setAbierto] = useState(null); // "fecha" | "lugar" | null
+  useCerrarConAtras(abierto !== null, () => setAbierto(null));
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
 

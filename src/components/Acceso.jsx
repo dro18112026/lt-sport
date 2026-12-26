@@ -3,6 +3,7 @@ import { SelectorComuna, SelectorRol } from "./campos";
 import { FondoFoto, Pestanas } from "./piezas";
 import { fotoEstadio } from "../lib/fotos";
 import { claseCampo, clasePrincipal } from "../lib/estilos";
+import { useCerrarConAtras } from "../lib/ruta";
 
 const MODOS = [
   { id: "entrar", titulo: "Iniciar sesión" },
@@ -28,6 +29,7 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
     setError("");
     setEnviado(false);
   };
+  useCerrarConAtras(modo !== "entrar", () => cambiarModo("entrar"));
   const cambiar = (campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }));
 
   const enviar = async (e) => {

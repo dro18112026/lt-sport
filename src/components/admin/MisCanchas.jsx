@@ -2,6 +2,7 @@ import { useState } from "react";
 import { EncabezadoPantalla, FotoDeporte, SinResultados } from "../piezas";
 import { claseCampo, claseOpcion, clasePrincipal, claseSecundario } from "../../lib/estilos";
 import { formatoCLP, miles } from "../../lib/formato";
+import { useCerrarConAtras } from "../../lib/ruta";
 
 const DEPORTES = ["Fútbol", "Fútbol 7", "Básquet", "Vóley", "Pádel", "Tenis"];
 const SUPERFICIES = ["Sintético", "Pasto natural", "Cemento", "Madera"];
@@ -94,6 +95,7 @@ function Formulario({ cancha, onGuardar, onCancelar }) {
 // onGuardar(datos, id?) devuelve un mensaje de error, o null si salió bien.
 export default function MisCanchas({ recinto, canchas, cargando, onGuardar, onVolver, onMiRecinto }) {
   const [editando, setEditando] = useState(null); // null | "nueva" | id de la cancha
+  useCerrarConAtras(editando !== null, () => setEditando(null));
   const [aviso, setAviso] = useState({}); // { id, texto }
 
   const guardar = async (datos, id) => {

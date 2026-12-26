@@ -5,6 +5,7 @@ import { fotoEstadio, fotoTrofeo } from "../lib/fotos";
 import { fechaCorta, horario } from "../lib/deportes";
 import { NOMBRE_EQUIPO, ajustesDe, colorDe } from "../lib/equipos";
 import { clasePrincipal, claseSecundario } from "../lib/estilos";
+import { useCerrarConAtras } from "../lib/ruta";
 
 const LADOS = ["local", "visit"];
 const claseMas = "h-11 w-11 rounded-full border border-white/15 text-xl text-[#e8b65a] disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#e8b65a]";
@@ -22,6 +23,7 @@ function Equipo({ lado, color }) {
 export default function PartidoFinalizado({ partido, cantidad, soyOrganizador, onRegistrar, onControl, onRepetir, onVerDetalle, onVolver }) {
   const hayResultado = partido.score_local != null;
   const [editando, setEditando] = useState(false);
+  useCerrarConAtras(editando, () => setEditando(false));
   const [puntos, setPuntos] = useState({ local: "0", visit: "0" }); // texto, para poder borrar y escribir
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");

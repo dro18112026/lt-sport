@@ -6,6 +6,7 @@ import { armarLugares } from "../../data/lugares";
 import { DEPORTES, cumpleFiltro, etiquetaDia, normalizar } from "../../lib/deportes";
 import { distanciaMetros, enlaceComoLlegar, pedirUbicacion, textoDistancia } from "../../lib/geo";
 import { IconoCasa, IconoCerrar, IconoChevron, IconoLupa, IconoMas, IconoMira, IconoPersona, IconoRuta } from "../iconos";
+import { useCerrarConAtras } from "../../lib/ruta";
 
 const IconoFiltros = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={className} aria-hidden="true">
@@ -72,6 +73,8 @@ export default function SeccionMapa({
 
   // La tarjeta aparece solo al tocar una cancha.
   const seleccionado = lugares.find((l) => l.id === seleccionadoId);
+  useCerrarConAtras(Boolean(seleccionado), () => setSeleccionadoId(null));
+  useCerrarConAtras(verFiltros, () => setVerFiltros(false));
   // Al buscar, el mapa se mueve hasta el primer resultado.
   const enfocado = seleccionado ?? (busqueda.trim() ? lugares[0] : undefined);
 

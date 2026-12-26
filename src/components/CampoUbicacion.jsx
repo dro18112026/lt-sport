@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useState } from "react";
 import { IconoCheck, IconoMapa } from "./iconos";
 import { centroDe } from "../data/mapaCiudades";
+import { useCerrarConAtras } from "../lib/ruta";
 
 // El mapa pesa bastante: se descarga solo al abrir el selector.
 const SelectorPunto = lazy(() => import("./mapa/SelectorPunto"));
@@ -9,6 +10,7 @@ const SelectorPunto = lazy(() => import("./mapa/SelectorPunto"));
 export default function CampoUbicacion({ ciudad, punto, onCambiar }) {
   const [abierto, setAbierto] = useState(false);
   const cerrar = useCallback(() => setAbierto(false), []);
+  useCerrarConAtras(abierto, cerrar);
 
   return (
     <>

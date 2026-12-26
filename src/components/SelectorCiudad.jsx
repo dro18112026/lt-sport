@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IconoCheck, IconoChevron, IconoMira, IconoPin } from "./iconos";
+import { useCerrarConAtras } from "../lib/ruta";
 
 // Botón con la ciudad actual que despliega una lista corta de ciudades.
 // Arriba ofrece usar la ubicación real; "ubicado" indica que ya se está usando.
@@ -9,6 +10,7 @@ export default function SelectorCiudad({ ciudades, ciudad, ubicado, onCambiar, o
   const [error, setError] = useState("");
   const [abierto, setAbierto] = useState(false);
   const contenedor = useRef(null);
+  useCerrarConAtras(abierto, () => setAbierto(false));
 
   // Cerrar al hacer clic fuera o al apretar Escape.
   useEffect(() => {

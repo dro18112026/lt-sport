@@ -4,7 +4,7 @@ import { EncabezadoPantalla, Pestanas } from "./piezas";
 import { COLORES, NOMBRE_EQUIPO, ajustesDe, colorDe, emparejar, formacionesDe, intercambiar, mezclar, porLado, repartir } from "../lib/equipos";
 import { claseOpcion, clasePrincipal, claseSecundario } from "../lib/estilos";
 import { nombreCorto } from "../lib/formato";
-import { useAntesDeSalir } from "../lib/ruta";
+import { useAntesDeSalir, useCerrarConAtras } from "../lib/ruta";
 
 const LADOS = ["local", "visit"];
 
@@ -41,6 +41,7 @@ export default function GestionEquipos({ partido, participantes, onGuardar, onVo
   const [pestana, setPestana] = useState("equipos"); // "equipos" | "formacion"
   const [lado, setLado] = useState("local"); // equipo que se ve en "Formación"
   const [elegido, setElegido] = useState(null); // { equipo, puesto }
+  useCerrarConAtras(elegido !== null, () => setElegido(null));
   const [hayCambios, setHayCambios] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [enviando, setEnviando] = useState(false);

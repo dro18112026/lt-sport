@@ -11,6 +11,7 @@ import { formatoCLP, iniciales, nombreCorto } from "../lib/formato";
 import { claseSecundario } from "../lib/estilos";
 import { enlaceComoLlegar, puntoDe } from "../lib/geo";
 import { nivelEn } from "../lib/niveles";
+import { useCerrarConAtras } from "../lib/ruta";
 
 const IconoNota = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -73,6 +74,7 @@ export default function DetallePartido({
   const [uniendo, setUniendo] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const [verDetalle, setVerDetalle] = useState(false); // al terminar, primero va el resumen
+  useCerrarConAtras(verDetalle, () => setVerDetalle(false));
 
   const equipos = repartir(participantes, porLado(partido));
   const ajustes = ajustesDe(partido);
