@@ -31,6 +31,7 @@ const consulta = (tabla) => {
 };
 
 export const URL_SERVICIOS = "https://servicios.test";
+export const CLAVE = "clave-de-prueba";
 export const USUARIO = { id: "yo", email: "yo@prueba.cl" };
 
 export const supabase = {
@@ -40,5 +41,8 @@ export const supabase = {
     const { data = null, error = null } = respuestas[`rpc.${nombre}`] ?? {};
     return { data, error };
   },
-  auth: { getUser: async () => ({ data: { user: USUARIO } }), signOut: async () => ({}) },
+  auth: { getUser: async () => ({ data: { user: USUARIO } }), signOut: async () => ({}), signInWithPassword: async ({ password }) => ({
+    data: { user: USUARIO },
+    error: password === CLAVE ? null : { code: "invalid_credentials" },
+  }) },
 };

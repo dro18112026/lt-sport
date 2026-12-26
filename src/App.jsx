@@ -8,6 +8,7 @@ import PaginaAdministrador from "./paginas/Administrador";
 import { PaginaInicio, PaginaMapa } from "./paginas/Inicio";
 import PaginaAvisos from "./paginas/Avisos";
 import PaginaPartido from "./paginas/Partido";
+import PaginaPrivacidad from "./paginas/Privacidad";
 import PaginaPerfil from "./paginas/Perfil";
 import { PaginaCrearPartido, PaginaExplorar, PaginaMisPartidos } from "./paginas/Partidos";
 import { PaginaBuscarCancha, PaginaMisReservas, PaginaRecinto, PaginaReserva } from "./paginas/Reservas";
@@ -98,6 +99,7 @@ function AppConSesion({ sesion }) {
     { patron: "/", sinBarra: true, ver: () => <PaginaInicio {...comun} onZona={setZonaElegida} /> },
     { patron: "/mapa", sinBarra: true, ver: () => <PaginaMapa {...comun} /> },
     { patron: "/avisos", ver: () => <PaginaAvisos {...comun} /> },
+    { patron: "/privacidad", sinBarra: true, ver: () => <PaginaPrivacidad /> },
     { patron: "/explorar", ver: () => <PaginaExplorar {...comun} /> },
     { patron: "/partidos", ver: () => <PaginaMisPartidos {...comun} pestana={pestanaPartidos} onPestana={setPestanaPartidos} /> },
     {
@@ -116,7 +118,7 @@ function AppConSesion({ sesion }) {
     { patron: "/recinto/:id/cancha/:canchaId", ver: (v) => <PaginaRecinto key={v.canchaId} {...comun} {...v} /> },
     perfil && {
       patron: "/perfil",
-      ver: () => <PaginaPerfil {...comun} onGuardar={sesion.guardarPerfil} />,
+      ver: () => <PaginaPerfil {...comun} onGuardar={sesion.guardarPerfil} onEliminar={sesion.eliminarCuenta} />,
     },
   ].filter(Boolean);
 
@@ -142,12 +144,29 @@ function AppConSesion({ sesion }) {
 
 export default function App() {
   const sesion = useSesion();
+  const { ruta } = useRuta();
+  const enPrivacidad = ruta === "/privacidad";
+  useEffect(() => {
+    if (enPrivacidad) window.scrollTo(0, 0);
+  }, [enPrivacidad]);
 
   let contenido = <AppConSesion key={sesion.usuario?.id} sesion={sesion} />;
   if (!sesion.lista) contenido = <div className="min-h-screen bg-[#0b0a08]" />;
   else if (!sesion.usuario) {
+    // La política se lee sin perder lo que ya se escribió en el formulario.
     contenido = (
-      <Acceso onEntrar={sesion.entrar} onCrear={sesion.crear} onRecuperar={sesion.recuperar} aviso={avisoDeAcceso()} />
+      <>
+        <div hidden={enPrivacidad}>
+          <Acceso
+            oculto={enPrivacidad}
+            onEntrar={sesion.entrar}
+            onCrear={sesion.crear}
+            onRecuperar={sesion.recuperar}
+            aviso={avisoDeAcceso()}
+          />
+        </div>
+        {enPrivacidad && <PaginaPrivacidad />}
+      </>
     );
   } else if (sesion.recuperando) contenido = <ClaveNueva onGuardar={sesion.guardarClave} />;
 

@@ -9,8 +9,16 @@ const ESQUEMA = `
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('prueba.usuario', true), '')::uuid $$;
   grant usage on schema auth, public to authenticated, anon;
+  create table auth.users (
+    id uuid primary key, email text unique, phone text unique, encrypted_password text,
+    raw_user_meta_data jsonb, raw_app_meta_data jsonb, email_change text, phone_change text,
+    confirmation_token text, recovery_token text, email_change_token_new text,
+    email_change_token_current text, deleted_at timestamptz);
+  create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users);
+  create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users);
+  create table auth.one_time_tokens (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users);
 
-  create table public.profiles (id uuid primary key, full_name text, city text, role text, phone text);
+  create table public.profiles (id uuid primary key references auth.users, full_name text, city text, role text, phone text);
   create table public.matches (
     id uuid primary key default gen_random_uuid(), creator_id uuid references public.profiles,
     sport text, city text, location_text text, match_date date, start_time time, end_time time,
@@ -18,7 +26,8 @@ const ESQUEMA = `
   create table public.match_participants (
     id uuid primary key default gen_random_uuid(), match_id uuid references public.matches,
     user_id uuid references public.profiles, status text, team text, unique (match_id, user_id));
-  create table public.venues (id uuid primary key default gen_random_uuid(), owner_id uuid, name text);
+  create table public.venues (id uuid primary key default gen_random_uuid(), owner_id uuid, name text,
+    city text, address text, phone text, description text, status text default 'active');
   create table public.courts (
     id uuid primary key default gen_random_uuid(), venue_id uuid references public.venues, name text, is_active boolean default true);
   create table public.bookings (
@@ -55,7 +64,10 @@ export const crearBase = async () => {
   for (const archivo of [...archivos, ...archivos]) {
     await db.exec(readFileSync(new URL(archivo, carpeta), "utf8").replace(/^create extension .*$/gm, ""));
   }
-  for (const id of [ANA, LEO, SOL, DUENO]) await db.query("insert into profiles (id, full_name) values ($1, 'X')", [id]);
+  for (const id of [ANA, LEO, SOL, DUENO]) {
+    await db.query("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@prueba.cl`]);
+    await db.query("insert into profiles (id, full_name) values ($1, 'X')", [id]);
+  }
 
   // Ejecuta como una persona con sesión, con los mismos permisos que en la app.
   const como = async (usuario, sql, datos) => {

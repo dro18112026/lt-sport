@@ -3,7 +3,8 @@ import { SelectorComuna, SelectorRol } from "./campos";
 import { FondoFoto, Pestanas } from "./piezas";
 import { fotoEstadio } from "../lib/fotos";
 import { claseCampo, clasePrincipal } from "../lib/estilos";
-import { useCerrarConAtras } from "../lib/ruta";
+import { ir, useCerrarConAtras } from "../lib/ruta";
+import { CLAVE_MINIMA } from "../lib/sesion";
 
 const MODOS = [
   { id: "entrar", titulo: "Iniciar sesión" },
@@ -11,8 +12,8 @@ const MODOS = [
 ];
 
 // onEntrar, onCrear y onRecuperar devuelven un mensaje de error, o null si salió bien.
-// "aviso" es un texto para quien llega desde un enlace (una invitación o un correo).
-export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
+// "oculto": hay otra pantalla encima. "aviso" es un texto para quien llega desde un enlace (una invitación o un correo).
+export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso, oculto = false }) {
   const [modo, setModo] = useState("entrar"); // "entrar" | "crear" | "recuperar"
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
@@ -29,7 +30,7 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
     setError("");
     setEnviado(false);
   };
-  useCerrarConAtras(modo !== "entrar", () => cambiarModo("entrar"));
+  useCerrarConAtras(!oculto && modo !== "entrar", () => cambiarModo("entrar"));
   const cambiar = (campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }));
 
   const enviar = async (e) => {
@@ -122,13 +123,13 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
                 id="acceso-clave"
                 type={verClave ? "text" : "password"}
                 required
-                minLength={creando ? 6 : undefined}
+                minLength={creando ? CLAVE_MINIMA : undefined}
                 autoComplete={creando ? "new-password" : "current-password"}
                 value={clave}
                 onChange={(e) => setClave(e.target.value)}
                 className={claseCampo}
               />
-              {creando && <p className="mt-1 text-zinc-400">Mínimo 6 caracteres.</p>}
+              {creando && <p className="mt-1 text-zinc-400">Mínimo {CLAVE_MINIMA} caracteres.</p>}
             </div>
             )}
 
@@ -172,6 +173,11 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
             <button type="submit" disabled={enviando} className={clasePrincipal}>
               {enviando ? "Un momento…" : creando ? "Crear cuenta" : recuperando ? "Enviar enlace" : "Entrar"}
             </button>
+            {creando && (
+              <p className="text-center">
+                Al crear tu cuenta aceptas cómo cuidamos tus datos, explicado en la política de privacidad de abajo.
+              </p>
+            )}
             {!creando && (
               <button
                 type="button"
@@ -184,7 +190,14 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-400">LT Sport · Deportes locales en equipo</p>
+        <button
+          type="button"
+          onClick={() => ir("/privacidad")}
+          className="mt-4 min-h-11 w-full text-sm text-[#e8b65a] rounded focus-visible:outline-2 focus-visible:outline-[#e8b65a]"
+        >
+          Política de privacidad
+        </button>
+        <p className="mt-2 text-center text-xs text-zinc-400">LT Sport · Deportes locales en equipo</p>
       </main>
     </div>
   );

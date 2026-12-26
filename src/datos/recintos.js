@@ -1,6 +1,7 @@
 // Recintos y canchas en Supabase. Mismas reglas de retorno que datos/partidos.js.
 import { supabase } from "../lib/supabaseClient";
 import { mensajeDe } from "../lib/errores";
+import { telefonosVisibles } from "./perfiles";
 import { hoy, sumarDias } from "../lib/horas";
 
 // Hasta cuántos días atrás se cargan reservas para la agenda.
@@ -45,16 +46,24 @@ export const panelAdmin = async (usuarioId) => {
   const canchas = (recinto?.courts ?? []).sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
   if (canchas.length === 0) return { recinto, canchas, reservas: [] };
 
-  const { data: reservas, error: errorReservas } = await supabase
-    .from("bookings")
-    .select("*, courts ( name, sport ), profiles!bookings_user_id_fkey ( full_name, phone, city )")
-    .in("court_id", canchas.map((c) => c.id))
-    .in("status", ["pending", "confirmed"])
-    .gte("booking_date", sumarDias(hoy(), -DIAS_AGENDA))
-    .order("booking_date", { ascending: true })
-    .order("start_time", { ascending: true });
+  // Sin los teléfonos el panel sirve igual.
+  const [{ data: reservas, error: errorReservas }, telefonos] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("*, courts ( name, sport ), profiles!bookings_user_id_fkey ( full_name, city )")
+      .in("court_id", canchas.map((c) => c.id))
+      .in("status", ["pending", "confirmed"])
+      .gte("booking_date", sumarDias(hoy(), -DIAS_AGENDA))
+      .order("booking_date", { ascending: true })
+      .order("start_time", { ascending: true }),
+    telefonosVisibles().catch(() => ({})),
+  ]);
   if (errorReservas) throw new Error("No pudimos cargar tus reservas. Revisa tu conexión.");
-  return { recinto, canchas, reservas };
+  return {
+    recinto,
+    canchas,
+    reservas: reservas.map((r) => ({ ...r, profiles: r.profiles && { ...r.profiles, phone: telefonos[r.user_id] } })),
+  };
 };
 
 export const crearRecinto = async (usuarioId, { punto, ...datos }) => {

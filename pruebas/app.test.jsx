@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { pedidos, respuestas } from "./supabaseFalso";
+import { CLAVE, pedidos, respuestas } from "./supabaseFalso";
 import { olvidarCargas } from "../src/lib/carga";
 import { ir } from "../src/lib/ruta";
 import { hoy, sumarDias } from "../src/lib/horas";
@@ -213,13 +213,35 @@ describe("después del partido", () => {
 describe("perfil", () => {
   it("guarda el nivel por deporte y la preferencia de avisos", async () => {
     respuestas["profiles.update"] = (p) => ({ data: [{ id: "yo", full_name: "Yo Prueba", role: "player", city: "Temuco", ...p.datos }] });
-    respuestas.profiles.data[0].phone = "912345678";
+    respuestas["rpc.telefonos_visibles"] = { data: [{ id: "yo", phone: "912345678" }] };
     abrir("/perfil");
     fireEvent.change(await screen.findByLabelText("Pádel"), { target: { value: "avanzado" } });
     fireEvent.click(screen.getByLabelText("Avisarme cuando falte un jugador en Temuco"));
     await tocar("Guardar cambios");
     await screen.findByText("Cambios guardados.");
     expect(hechos("profiles.update")[0].datos).toMatchObject({ niveles: { padel: "avanzado" }, avisar_faltan: true });
+  });
+
+  it("elimina la cuenta solo con la contraseña correcta", async () => {
+    abrir("/perfil");
+    await tocar("Eliminar mi cuenta");
+    const escribir = (value) => fireEvent.change(screen.getByLabelText("Escribe tu contraseña para confirmar"), { target: { value } });
+    escribir("otra");
+    await tocar("Sí, eliminar");
+    await screen.findByText("La contraseña no es correcta.");
+    expect(hechos("rpc.eliminar_mi_cuenta")).toHaveLength(0);
+    escribir(CLAVE);
+    await tocar("Sí, eliminar");
+    await screen.findByText("Tu cuenta y tus datos fueron eliminados.");
+    await boton("Entrar");
+    expect(hechos("rpc.eliminar_mi_cuenta")).toHaveLength(1);
+    // La política se puede leer sin sesión, y se vuelve al acceso.
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "a@b.cl" } });
+    await tocar("Política de privacidad");
+    await screen.findByRole("heading", { name: "Quién los ve" });
+    await tocar("Volver");
+    await boton("Entrar");
+    expect(screen.getByLabelText("Correo electrónico").value).toBe("a@b.cl");
   });
 });
 

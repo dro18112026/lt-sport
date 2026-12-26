@@ -5,8 +5,11 @@ import { olvidarCargas } from "./carga";
 import { mostrarMensaje } from "./mensajes";
 import { desactivar as desactivarNotificaciones } from "./notificaciones";
 import { ir } from "./ruta";
+import { guardarMiPerfil, miPerfil } from "../datos/perfiles";
 import { partidoDeInvitacion } from "../datos/partidos";
 import { aceptarInvitacion } from "../datos/reservas";
+
+export const CLAVE_MINIMA = 8; // también se configura en Supabase
 
 // Los mensajes de Supabase vienen en inglés.
 const mensajeAcceso = (error) =>
@@ -15,7 +18,7 @@ const mensajeAcceso = (error) =>
     email_not_confirmed: "Confirma tu correo antes de entrar: te enviamos un enlace.",
     user_already_exists: "Ya existe una cuenta con ese correo. Inicia sesión.",
     same_password: "Esa ya era tu contraseña. Elige una distinta.",
-    weak_password: "La contraseña es muy débil. Usa al menos 6 caracteres.",
+    weak_password: `La contraseña es muy débil. Usa al menos ${CLAVE_MINIMA} caracteres y evita las más comunes.`,
     over_email_send_rate_limit: "Demasiados intentos. Espera unos minutos.",
   })[error.code] ?? "No pudimos completar la acción: " + error.message;
 
@@ -67,9 +70,11 @@ export const useSesion = () => {
   const [recuperando, setRecuperando] = useState(VIENE_A_RECUPERAR); // falta elegir la clave nueva
 
   const abrir = async (nuevo) => {
-    const { data, error } = await supabase.from("profiles").select("*").eq("id", nuevo.id).single();
-    if (error) mostrarMensaje("No pudimos cargar tu perfil. Revisa tu conexión.", "error");
-    else setPerfil(data);
+    try {
+      setPerfil(await miPerfil(nuevo.id));
+    } catch (e) {
+      mostrarMensaje(e.message, "error");
+    }
     await atenderInvitacion(nuevo.id);
     setUsuario(nuevo);
   };
@@ -116,21 +121,37 @@ export const useSesion = () => {
   };
 
   const guardarPerfil = async (datos) => {
-    const { data, error } = await supabase.from("profiles").update(datos).eq("id", usuario.id).select("*");
-    // Sin permiso, Supabase no da error: simplemente no cambia ninguna fila.
-    if (error || data.length === 0) return "No pudimos guardar los cambios. Inténtalo más tarde.";
-    setPerfil(data[0]);
+    const guardado = await guardarMiPerfil(usuario.id, datos);
+    if (!guardado) return "No pudimos guardar los cambios. Inténtalo más tarde.";
+    setPerfil(guardado);
     return null;
   };
 
-  const cerrar = async () => {
-    await desactivarNotificaciones(); // necesita la sesión todavía abierta
-    await supabase.auth.signOut();
+  const salir = () => {
     setUsuario(null);
     setPerfil(null);
     olvidarCargas();
     ir("/", { reemplazar: true });
   };
 
-  return { lista, usuario, perfil, recuperando, entrar, crear, recuperar, guardarClave, guardarPerfil, cerrar };
+  const cerrar = async () => {
+    await desactivarNotificaciones(); // necesita la sesión todavía abierta
+    await supabase.auth.signOut();
+    salir();
+  };
+
+  // Pide la contraseña para que nadie más lo haga desde un teléfono prestado (migración 009).
+  const eliminarCuenta = async (clave) => {
+    const { error: sinClave } = await supabase.auth.signInWithPassword({ email: usuario.email, password: clave });
+    if (sinClave) return sinClave.code === "invalid_credentials" ? "La contraseña no es correcta." : mensajeAcceso(sinClave);
+    const { error } = await supabase.rpc("eliminar_mi_cuenta");
+    if (error) return "No pudimos eliminar tu cuenta y no se borró nada. Inténtalo más tarde.";
+    await desactivarNotificaciones();
+    await supabase.auth.signOut({ scope: "local" }); // la base ya cerró las sesiones
+    salir();
+    mostrarMensaje("Tu cuenta y tus datos fueron eliminados.");
+    return null;
+  };
+
+  return { lista, usuario, perfil, recuperando, entrar, crear, recuperar, guardarClave, guardarPerfil, cerrar, eliminarCuenta };
 };

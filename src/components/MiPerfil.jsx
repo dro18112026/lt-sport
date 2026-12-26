@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { EncabezadoPantalla } from "./piezas";
+import EliminarCuenta from "./EliminarCuenta";
 import Notificaciones from "./Notificaciones";
 import { SelectorComuna, SelectorRol } from "./campos";
 import { claseCampo, clasePrincipal } from "../lib/estilos";
 import { iniciales } from "../lib/formato";
+import { ir } from "../lib/ruta";
 import { DEPORTES_CON_NIVEL, NIVELES } from "../lib/niveles";
 
 const datosDe = (perfil) => ({
@@ -18,7 +20,7 @@ const datosDe = (perfil) => ({
 const mismosNiveles = (a, b) => DEPORTES_CON_NIVEL.every(({ id }) => (a[id] ?? "") === (b[id] ?? ""));
 
 // onGuardar devuelve un mensaje de error, o null si salió bien.
-export default function MiPerfil({ perfil, correo, asistencia, onGuardar, onCerrarSesion, onVolver }) {
+export default function MiPerfil({ perfil, correo, asistencia, onGuardar, onCerrarSesion, onEliminar, onVolver }) {
   const guardados = datosDe(perfil);
   const [datos, setDatos] = useState(guardados);
   const [enviando, setEnviando] = useState(false);
@@ -163,6 +165,14 @@ export default function MiPerfil({ perfil, correo, asistencia, onGuardar, onCerr
         >
           Cerrar sesión
         </button>
+
+        <button
+          onClick={() => ir("/privacidad")}
+          className="mt-4 min-h-11 w-full rounded text-sm text-[#e8b65a] focus-visible:outline-2 focus-visible:outline-[#e8b65a]"
+        >
+          Política de privacidad
+        </button>
+        <EliminarCuenta esAdmin={guardados.role === "venue_admin"} onEliminar={onEliminar} />
       </main>
     </div>
   );

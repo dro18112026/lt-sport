@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CLAVE_MINIMA } from "../lib/sesion";
 import { claseCampo, clasePrincipal } from "../lib/estilos";
 
 // Se muestra al llegar desde el correo de "Olvidé mi contraseña".
@@ -32,14 +33,14 @@ export default function ClaveNueva({ onGuardar }) {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={CLAVE_MINIMA}
               autoComplete="new-password"
               value={clave}
               onChange={(e) => setClave(e.target.value)}
               className={claseCampo}
             />
           </label>
-          <p>Mínimo 6 caracteres.</p>
+          <p>Mínimo {CLAVE_MINIMA} caracteres.</p>
           {error && <p role="alert" className="text-red-300">{error}</p>}
           <button type="submit" disabled={enviando} className={clasePrincipal}>
             {enviando ? "Guardando…" : "Guardar y entrar"}
