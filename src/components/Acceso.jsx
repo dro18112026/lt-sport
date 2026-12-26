@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SelectorComuna, SelectorRol } from "./campos";
-import { Pestanas } from "./piezas";
+import { FondoFoto, Pestanas } from "./piezas";
+import { fotoEstadio } from "../lib/fotos";
 import { claseCampo, clasePrincipal } from "../lib/estilos";
 
 const MODOS = [
@@ -53,7 +54,8 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display flex items-center">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display flex items-center">
+      <FondoFoto foto={fotoEstadio} alto="h-[26rem]" />
       <div
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,182,90,0.14),transparent_60%)]"
         aria-hidden="true"
@@ -62,7 +64,7 @@ export default function Acceso({ onEntrar, onCrear, onRecuperar, aviso }) {
         <h1 className="text-center text-5xl font-bold bg-gradient-to-r from-[#f6cf86] to-[#d99a3e] bg-clip-text text-transparent">
           LT Sport
         </h1>
-        <p className="mt-3 text-center text-[15px] text-zinc-400">
+        <p className="mt-3 text-center text-[15px] text-zinc-200">
           Organiza partidos, conecta jugadores y vive el deporte local.
         </p>
 

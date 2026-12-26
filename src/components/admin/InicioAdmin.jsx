@@ -1,5 +1,7 @@
 import TarjetaSolicitud from "./TarjetaSolicitud";
 import { IconoBalon, IconoBrujula, IconoCalendario, IconoChevron, IconoPin } from "../iconos";
+import { FondoFoto } from "../piezas";
+import { fotoCanchaNoche } from "../../lib/fotos";
 import { clasePrincipal } from "../../lib/estilos";
 import { hoy } from "../../lib/horas";
 import { puntoDe } from "../../lib/geo";
@@ -20,7 +22,7 @@ function Enlace({ Icono, texto, onClick }) {
 }
 
 // panel = { recinto, canchas, reservas }, o null mientras carga.
-export default function InicioAdmin({ perfil, panel, solicitudes, avisos, onResponder, onMiRecinto, navegacion, onCerrarSesion }) {
+export default function InicioAdmin({ perfil, panel, solicitudes, campana, onResponder, onMiRecinto, navegacion, onCerrarSesion }) {
   const deHoy = (panel?.reservas ?? [])
     .filter((r) => r.status === "confirmed" && r.booking_date === hoy())
     .sort((a, b) => a.start_time.localeCompare(b.start_time));
@@ -37,12 +39,14 @@ export default function InicioAdmin({ perfil, panel, solicitudes, avisos, onResp
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
-      <main className="max-w-md mx-auto px-5 pt-8 pb-8">
-        <p className="text-[15px] text-zinc-400">Hola, {perfil.full_name?.split(" ")[0] || "administrador"}</p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight break-words">{recinto?.name || "Tu recinto"}</h1>
-
-        {avisos}
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={fotoCanchaNoche} />
+      <main className="relative max-w-md mx-auto px-5 pt-8 pb-8">
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-[15px] text-zinc-200">Hola, {perfil.full_name?.split(" ")[0] || "administrador"}</p>
+          {campana}
+        </div>
+        <h1 className="mt-10 text-[28px] font-semibold leading-tight break-words">{recinto?.name || "Tu recinto"}</h1>
 
         {!panel && <p className="mt-10 text-center text-zinc-400">Cargando tu recinto…</p>}
 

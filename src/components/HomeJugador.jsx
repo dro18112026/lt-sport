@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import SelectorCiudad from "./SelectorCiudad";
 import BarraInferior from "./BarraInferior";
-import { FiltroDeportes } from "./piezas";
+import { FiltroDeportes, FondoFoto } from "./piezas";
 import { IconoChevron, IconoMas, IconoPin } from "./iconos";
 import {
   ESTILO_DEPORTE,
@@ -9,6 +9,7 @@ import {
   etiquetaDia,
   tipoDeporte,
 } from "../lib/deportes";
+import { fotoEquipo } from "../lib/fotos";
 import { ciudadCercana } from "../data/mapaCiudades";
 import { distanciaMetros, pedirUbicacion, puntoDe, textoDistancia } from "../lib/geo";
 
@@ -17,7 +18,7 @@ const CIUDADES = ["Temuco", "Quellón", "Valdivia"];
 
 /* ----------------------- Piezas compartidas ----------------------- */
 
-function Encabezado({ zona, onCambiarCiudad, onUbicarme }) {
+function Encabezado({ zona, campana, onCambiarCiudad, onUbicarme }) {
   return (
     <header className="flex items-center justify-between">
       <SelectorCiudad
@@ -27,6 +28,7 @@ function Encabezado({ zona, onCambiarCiudad, onUbicarme }) {
         onCambiar={onCambiarCiudad}
         onUbicarme={onUbicarme}
       />
+      {campana}
     </header>
   );
 }
@@ -41,18 +43,12 @@ function TarjetaPartido({ partido, metros, onAbrir }) {
       className="snap-start shrink-0 w-[150px] text-left rounded-2xl overflow-hidden bg-[#1a1815] border border-white/5 focus-visible:outline-2 focus-visible:outline-[#e8b65a]"
     >
       <div className="relative h-[100px]">
-        {estilo.foto ? (
-          <img
-            src={estilo.foto}
-            alt=""
-            className="w-full h-full object-cover scale-110"
-            loading="lazy"
-          />
-        ) : (
-          <div className={`w-full h-full bg-gradient-to-br ${estilo.fondo} flex items-center justify-center`}>
-            <span className="text-5xl drop-shadow-lg" aria-hidden="true">{estilo.emoji}</span>
-          </div>
-        )}
+        <img
+          src={estilo.foto}
+          alt=""
+          className="w-full h-full object-cover scale-110"
+          loading="lazy"
+        />
         {/* Sombra inferior para que la foto se funda con la tarjeta */}
         <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#1a1815] to-transparent" />
         <span
@@ -85,7 +81,7 @@ function TarjetaPartido({ partido, metros, onAbrir }) {
 export default function HomeJugador({
   partidos, // ya vienen filtrados por la zona
   carga, // { cargando, error, recargar }
-  avisos,
+  campana,
   zona, // { ciudad, punto }: punto solo si la persona compartió su ubicación
   onZona,
   onCrearPartido,
@@ -143,6 +139,7 @@ export default function HomeJugador({
 
   const encabezado = (
     <Encabezado
+      campana={campana}
       zona={zona}
       onCambiarCiudad={(ciudad) => onZona({ ciudad, punto: null })}
       onUbicarme={ubicarme}
@@ -151,7 +148,8 @@ export default function HomeJugador({
 
   /* ----------------------------- Inicio ----------------------------- */
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={fotoEquipo} alto="h-72" posicion="center 30%" />
       {/* Brillo cálido de fondo */}
       <div
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,182,90,0.10),transparent_60%)]"
@@ -160,9 +158,8 @@ export default function HomeJugador({
 
       <main className="relative max-w-md mx-auto px-6 pt-8 pb-32">
         {encabezado}
-        {avisos}
 
-        <h1 className="mt-8 text-[32px] leading-tight font-medium">
+        <h1 className="mt-20 text-[32px] leading-tight font-medium">
           <span className="text-zinc-100">¡Encuentra tu</span>
           <br />
           <span className="font-bold bg-gradient-to-r from-[#f6cf86] to-[#d99a3e] bg-clip-text text-transparent">
@@ -189,7 +186,7 @@ export default function HomeJugador({
             </button>
           </div>
 
-          <div className="mt-4 -mx-6 px-6 flex gap-3 overflow-x-auto snap-x sin-scroll pb-2">
+          <div className="mt-4 -mx-6 px-6 flex gap-3 overflow-x-auto snap-x scroll-pl-6 sin-scroll pb-2">
             {carga.cargando && (
               <p className="text-zinc-400 text-sm py-10">Buscando partidos…</p>
             )}

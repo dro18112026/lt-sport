@@ -6,6 +6,7 @@ import EstadoCarga from "./components/EstadoCarga";
 import Mensajes from "./components/Mensajes";
 import PaginaAdministrador from "./paginas/Administrador";
 import { PaginaInicio, PaginaMapa } from "./paginas/Inicio";
+import PaginaAvisos from "./paginas/Avisos";
 import PaginaPartido from "./paginas/Partido";
 import PaginaPerfil from "./paginas/Perfil";
 import { PaginaCrearPartido, PaginaExplorar, PaginaMisPartidos } from "./paginas/Partidos";
@@ -96,6 +97,7 @@ function AppConSesion({ sesion }) {
     },
     { patron: "/", sinBarra: true, ver: () => <PaginaInicio {...comun} onZona={setZonaElegida} /> },
     { patron: "/mapa", sinBarra: true, ver: () => <PaginaMapa {...comun} /> },
+    { patron: "/avisos", ver: () => <PaginaAvisos {...comun} /> },
     { patron: "/explorar", ver: () => <PaginaExplorar {...comun} /> },
     { patron: "/partidos", ver: () => <PaginaMisPartidos {...comun} pestana={pestanaPartidos} onPestana={setPestanaPartidos} /> },
     {

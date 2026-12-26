@@ -81,6 +81,14 @@
   animation: latido 1.4s ease-out infinite;
 }
 
+/* ---------- Fotos de fondo: se acercan apenas al entrar ---------- */
+@keyframes foto-entra {
+  from { transform: scale(1.14); }
+}
+.foto-fondo {
+  animation: foto-entra 1.2s ease-out;
+}
+
 /* Si el usuario pidió menos movimiento en su sistema, se respeta */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { IconoChevron, IconoLupa, IconoRuta } from "./iconos";
-import { EncabezadoPantalla, FiltroDeportes, FotoDeporte, SinResultados } from "./piezas";
+import { EncabezadoPantalla, FiltroDeportes, FondoFoto, FotoDeporte, SinResultados } from "./piezas";
+import { fotoCanchaNoche } from "../lib/fotos";
 import { listarLugares } from "../data/lugares";
 import { cumpleFiltro, normalizar } from "../lib/deportes";
 import { claseSecundario } from "../lib/estilos";
@@ -88,8 +89,9 @@ export default function BuscarCancha({ recintos, zona, onVolver, onVerCanchas, o
   ].filter((g) => g.lugares.length > 0);
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
-      <main className="max-w-md mx-auto px-5 pt-6 pb-8">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={fotoCanchaNoche} />
+      <main className="relative max-w-md mx-auto px-5 pt-6 pb-8">
         <EncabezadoPantalla titulo="Buscar cancha" onVolver={onVolver} />
 
         <label className="mt-5 flex items-center gap-2 rounded-2xl border border-white/10 bg-[#1a1815] px-4 py-3 focus-within:border-[#e8b65a]/60">

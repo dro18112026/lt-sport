@@ -31,6 +31,9 @@ const TITULOS: Record<string, string> = {
   repetir: "Te invitan a jugar",
   reserva_si: "Reserva aprobada",
   reserva_no: "Reserva no aprobada",
+  salio: "Un jugador salió",
+  solicitud: "Nueva solicitud",
+  reserva_cancelada: "Reserva cancelada",
 };
 
 const texto = new TextEncoder();

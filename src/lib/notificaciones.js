@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { supabase, URL_SERVICIOS } from "./supabaseClient";
 import { ir } from "./ruta";
 
+// Evento de la ventana cuando llega una notificación con la app abierta.
+export const AVISO_NUEVO = "aviso-nuevo";
+
 const hayPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
 // En iPhone y iPad solo funcionan con la app agregada a la pantalla de inicio.
@@ -90,10 +93,11 @@ export const useRecibirNotificaciones = () => {
     leerEstado().then(async (estado) => {
       if (estado === "activas") await guardar(await suscripcion());
     });
-    const alTocar = (e) => {
+    const alRecibir = (e) => {
+      if (e.data?.nuevo) window.dispatchEvent(new Event(AVISO_NUEVO));
       if (typeof e.data?.ruta === "string" && e.data.ruta.startsWith("/")) ir(e.data.ruta);
     };
-    navigator.serviceWorker.addEventListener("message", alTocar);
-    return () => navigator.serviceWorker.removeEventListener("message", alTocar);
+    navigator.serviceWorker.addEventListener("message", alRecibir);
+    return () => navigator.serviceWorker.removeEventListener("message", alRecibir);
   }, []);
 };

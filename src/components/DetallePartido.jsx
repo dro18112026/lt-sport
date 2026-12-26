@@ -3,9 +3,9 @@ import { IconoCalendario, IconoChevron, IconoGrupo, IconoReloj, IconoRuta } from
 import Cancha from "./Cancha";
 import Notificaciones from "./Notificaciones";
 import PartidoFinalizado from "./PartidoFinalizado";
-import { AccionConfirmada } from "./piezas";
+import { AccionConfirmada, FondoFoto } from "./piezas";
 import { NOMBRE_EQUIPO, ajustesDe, porLado, repartir } from "../lib/equipos";
-import { etiquetaDia, horario } from "../lib/deportes";
+import { ESTILO_DEPORTE, etiquetaDia, horario, tipoDeporte } from "../lib/deportes";
 import { estadoPartido } from "../lib/horas";
 import { formatoCLP, iniciales, nombreCorto } from "../lib/formato";
 import { claseSecundario } from "../lib/estilos";
@@ -153,9 +153,10 @@ export default function DetallePartido({
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={ESTILO_DEPORTE[tipoDeporte(partido.sport)].foto} />
       {/* El espacio de abajo deja lugar al botón fijo */}
-      <main className="max-w-md mx-auto px-5 pt-6 pb-36">
+      <main className="relative max-w-md mx-auto px-5 pt-6 pb-36">
         <header className="grid grid-cols-[40px_1fr_40px] items-center">
           <button
             onClick={estado === "finalizado" ? () => setVerDetalle(false) : onVolver}

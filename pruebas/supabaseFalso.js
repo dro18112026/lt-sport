@@ -21,7 +21,7 @@ const consulta = (tabla) => {
             Object.assign(pedido, { accion: metodo, clave: `${tabla}.${metodo}`, datos: datos[0] });
           }
           if (["single", "maybeSingle"].includes(metodo)) pedido.unica = true;
-          if (["eq", "is", "or"].includes(metodo)) pedido.filtros[metodo === "or" ? "or" : datos[0]] = datos.at(-1);
+          if (["eq", "is", "or", "in"].includes(metodo)) pedido.filtros[metodo === "or" ? "or" : datos[0]] = datos.at(-1);
           return cadena;
         };
       },

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Migración 007: avisos, lista de espera, pagos, asistencia y repetir partido.
+// Migraciones 007 y 008: avisos, lista de espera, pagos, asistencia y repetir partido.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ANA, DUENO, LEO, SOL, crearBase } from "./base";
 
@@ -82,15 +82,29 @@ describe("lista de espera", () => {
 });
 
 describe("falta un jugador", () => {
-  it("avisa a quien organiza si se baja alguien de un partido completo y cercano", async () => {
-    const lejano = await partido({ en: "5 days" });
-    const cercano = await partido({ en: "20 hours" });
-    for (const id of [lejano, cercano]) {
-      for (const p of [ANA, LEO]) await unirse(p, id);
-      await salir(LEO, id);
-    }
-    const avisos = await base.como(ANA, "select match_id, tipo from avisos");
-    expect(avisos).toEqual([{ match_id: cercano, tipo: "falta" }]);
+  const deAna = () => base.como(ANA, "select tipo, texto from avisos order by created_at");
+
+  it("quien organiza se entera siempre que alguien sale, aunque falte mucho o no esté lleno", async () => {
+    const id = await partido({ cupos: 10, en: "5 days" });
+    for (const p of [ANA, LEO, SOL]) await unirse(p, id);
+    await salir(LEO, id);
+    const [aviso, ...otros] = await deAna();
+    expect(otros).toEqual([]);
+    expect(aviso.tipo).toBe("salio");
+    expect(aviso.texto).toMatch(/ salió de tu partido de Fútbol del .* Faltan 8 jugadores\.$/);
+    // Entrar y salir seguido no repite el aviso, y salir del partido propio no avisa.
+    await unirse(LEO, id);
+    await salir(LEO, id);
+    await salir(ANA, id);
+    expect(await deAna()).toHaveLength(1);
+  });
+
+  it("el aviso dice quién entró desde la lista de espera", async () => {
+    const id = await partido();
+    for (const p of [ANA, LEO]) await unirse(p, id);
+    await esperar(SOL, id);
+    await salir(LEO, id);
+    expect((await deAna())[0].texto).toMatch(/Entró .+ desde la lista de espera\.$/);
   });
 
   it("invita una sola vez, y solo a quienes lo pidieron en esa ciudad", async () => {
@@ -148,6 +162,26 @@ describe("reservas", () => {
     const avisos = await base.como(LEO, "select tipo, texto, booking_id from avisos order by tipo desc");
     expect(avisos.map((x) => [x.tipo, x.booking_id])).toEqual([["reserva_si", a], ["reserva_no", b]]);
     expect(avisos[0].texto).toMatch(/^Aprobaron tu reserva en Cancha 1, Complejo para el \d\d\/\d\d a las 20:00\.$/);
+  });
+});
+
+describe("avisos al recinto", () => {
+  it("se entera de la solicitud y de una cancelación, y la solicitud respondida queda leída", async () => {
+    const [{ id: recinto }] = await base.sql("insert into venues (owner_id, name) values ($1, 'Complejo') returning id", [DUENO]);
+    const [{ id: cancha }] = await base.sql("insert into courts (venue_id, name) values ($1, 'Cancha 9') returning id", [recinto]);
+    const [{ id }] = await base.como(
+      LEO,
+      `insert into bookings (court_id, user_id, booking_date, start_time, end_time, status)
+       values ($1, $2, (${CHILE} + interval '2 days')::date, '20:00', '21:00', 'pending') returning id`,
+      [cancha, LEO]
+    );
+    const deDueno = () => base.como(DUENO, "select tipo, read_at is not null as leido, texto from avisos order by created_at");
+    expect(await deDueno()).toMatchObject([{ tipo: "solicitud", leido: false }]);
+    expect((await deDueno())[0].texto).toMatch(/quiere reservar Cancha 9 el/);
+    await base.como(DUENO, "update bookings set status = 'confirmed' where id = $1", [id]);
+    expect(await deDueno()).toMatchObject([{ tipo: "solicitud", leido: true }]);
+    await base.como(LEO, "select cancelar_reserva($1)", [id]);
+    expect((await deDueno()).map((a) => a.tipo)).toEqual(["solicitud", "reserva_cancelada"]);
   });
 });
 

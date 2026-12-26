@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import AvisosPartidos from "../components/AvisosPartidos";
+import Campana from "../components/Campana";
 import HomeJugador from "../components/HomeJugador";
 import { partidosProximos } from "../datos/partidos";
 import { recintosActivos } from "../datos/recintos";
@@ -20,7 +20,7 @@ export function PaginaInicio({ usuario, zona, onZona, acciones, navegacion, onCe
       zona={zona}
       onZona={onZona}
       navegacion={navegacion}
-      avisos={<AvisosPartidos usuarioId={usuario.id} onVerPartido={(id) => acciones.abrirPartido({ id })} onVerReserva={acciones.abrirReserva} />}
+      campana={<Campana usuarioId={usuario.id} />}
       onVerMapa={() => ir("/mapa")}
       onCrearPartido={acciones.crearPartido}
       onAbrirPartido={acciones.abrirPartido}

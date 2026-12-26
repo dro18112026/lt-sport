@@ -5,6 +5,8 @@ import SelectorFechaHora from "./SelectorFechaHora";
 import { IconoCalendario, IconoChevron, IconoMas, IconoPin } from "./iconos";
 import { ESTILO_DEPORTE, etiquetaDia, tipoDeporte } from "../lib/deportes";
 import { hoy, minutos, sumarDias, textoHora, yaEmpezo } from "../lib/horas";
+import { FondoFoto } from "./piezas";
+import { fotoRed } from "../lib/fotos";
 import { formatoCLP, miles } from "../lib/formato";
 import { puntoDe } from "../lib/geo";
 import { chileRegions } from "../data/chileCities";
@@ -245,7 +247,8 @@ export default function CrearPartido({
   const estilo = deporte ? ESTILO_DEPORTE[tipoDeporte(deporte)] : null;
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={estilo?.foto ?? fotoRed} />
       <div
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,182,90,0.08),transparent_60%)]"
         aria-hidden="true"

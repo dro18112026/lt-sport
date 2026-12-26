@@ -2,7 +2,19 @@
 import { useState } from "react";
 import { IconoCalendario, IconoChevron, IconoGrupo, IconoReloj } from "./iconos";
 import { DEPORTES, ESTILO_DEPORTE, fechaCorta, horario, tipoDeporte } from "../lib/deportes";
+import { fotoAro } from "../lib/fotos";
 import { estadoPartido } from "../lib/horas";
+
+// Foto que se funde con el fondo, detrás de lo alto de una pantalla. Es decorativa.
+// El contenedor debe ser "relative" y el contenido que va encima también.
+export function FondoFoto({ foto, alto = "h-64", posicion = "center" }) {
+  return (
+    <div className={`pointer-events-none absolute inset-x-0 top-0 overflow-hidden ${alto}`} aria-hidden="true">
+      <img key={foto} src={foto} alt="" className="foto-fondo h-full w-full scale-105 object-cover" style={{ objectPosition: posicion }} />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0a08]/60 via-[#0b0a08]/55 to-[#0b0a08]" />
+    </div>
+  );
+}
 
 export function EncabezadoPantalla({ titulo, onVolver, etiquetaVolver = "Volver al inicio" }) {
   return (
@@ -48,13 +60,7 @@ export function FotoDeporte({ deporte }) {
   const estilo = ESTILO_DEPORTE[tipoDeporte(deporte)];
   return (
     <div className="w-24 h-16 shrink-0 rounded-xl overflow-hidden">
-      {estilo.foto ? (
-        <img src={estilo.foto} alt="" className="w-full h-full object-cover scale-110" />
-      ) : (
-        <div className={`w-full h-full bg-gradient-to-br ${estilo.fondo} flex items-center justify-center text-3xl`}>
-          <span aria-hidden="true">{estilo.emoji}</span>
-        </div>
-      )}
+      <img src={estilo.foto} alt="" className="w-full h-full object-cover scale-110" />
     </div>
   );
 }
@@ -133,7 +139,8 @@ export function TarjetaPartido({ partido, nota, onAbrir }) {
 
 export function SinResultados({ texto, boton, onClick }) {
   return (
-    <div className="mt-16 text-center">
+    <div className="mt-8 text-center">
+      <img src={fotoAro} alt="" loading="lazy" className="mx-auto mb-5 h-40 w-full rounded-3xl object-cover" />
       <p className="text-zinc-300">{texto}</p>
       <button
         onClick={onClick}

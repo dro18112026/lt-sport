@@ -13,6 +13,16 @@ export const formatoCLP = (monto) => clp.format(Math.round(Number(monto) || 0));
 export const miles = (monto) =>
   monto === "" || monto == null ? "" : Number(monto).toLocaleString("es-CL");
 
+// Fecha -> "Hace 5 min", "Hace 3 h", "Ayer" o "Hace 4 días".
+export const haceCuanto = (fecha) => {
+  const minutos = Math.floor((Date.now() - new Date(fecha)) / 60000);
+  if (!(minutos >= 1)) return "Recién";
+  if (minutos < 60) return `Hace ${minutos} min`;
+  if (minutos < 1440) return `Hace ${Math.floor(minutos / 60)} h`;
+  const dias = Math.floor(minutos / 1440);
+  return dias === 1 ? "Ayer" : `Hace ${dias} días`;
+};
+
 // 3 -> " Avisamos a 3 jugadores." (vacío si a nadie), para agregar a un mensaje.
 export const avisamosA = (n) => (n > 0 ? ` Avisamos a ${n === 1 ? "1 jugador" : `${n} jugadores`}.` : "");
 

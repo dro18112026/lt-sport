@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { IconoCalendario, IconoChevron, IconoGrupo, IconoPin, IconoReloj } from "./iconos";
-import { EncabezadoPantalla } from "./piezas";
+import { EncabezadoPantalla, FondoFoto } from "./piezas";
+import { fotoEstadio, fotoTrofeo } from "../lib/fotos";
 import { fechaCorta, horario } from "../lib/deportes";
 import { NOMBRE_EQUIPO, ajustesDe, colorDe } from "../lib/equipos";
 import { clasePrincipal, claseSecundario } from "../lib/estilos";
@@ -44,14 +45,13 @@ export default function PartidoFinalizado({ partido, cantidad, soyOrganizador, o
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
-      <main className="max-w-md mx-auto px-5 pt-6 pb-8">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={fotoEstadio} />
+      <main className="relative max-w-md mx-auto px-5 pt-6 pb-8">
         <EncabezadoPantalla titulo="Partido finalizado" etiquetaVolver="Volver" onVolver={onVolver} />
 
-        <div className="mt-4 rounded-2xl bg-[radial-gradient(ellipse_at_bottom,#1b6b32,transparent_75%)] py-6 text-center">
-          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#e8b65a] bg-[#0b0a08]/70 text-4xl" aria-hidden="true">
-            🏆
-          </span>
+        <div className="mt-4 rounded-2xl py-6 text-center">
+          <img src={fotoTrofeo} alt="" className="mx-auto h-28 w-28 rounded-full border-2 border-[#e8b65a] object-cover shadow-[0_0_40px_-5px_rgba(232,182,90,0.6)]" />
           <h2 className="mt-3 text-2xl font-semibold">¡Partido finalizado!</h2>
         </div>
 

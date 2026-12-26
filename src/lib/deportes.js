@@ -1,6 +1,10 @@
 // Utilidades de deportes y fechas compartidas por el Home y el Mapa.
 import fotoFutbol from "../assets/deportes/futbol.jpeg";
 import fotoBasquet from "../assets/deportes/basquet.jpeg";
+import fotoVoley from "../assets/fotos/voley.webp";
+import fotoPadel from "../assets/fotos/padel.webp";
+import fotoTenis from "../assets/fotos/tenis.webp";
+import { fotoCanchaNoche } from "./fotos";
 
 // Filtros de deporte. "match" revisa el texto libre que guarda cada partido
 // (ej: "Fútbol 7", "Basketball"), sin importar mayúsculas ni tildes.
@@ -13,14 +17,14 @@ export const DEPORTES = [
   { id: "tenis", label: "Tenis", match: (s) => s.includes("tenis") },
 ];
 
-// Imagen y emoji de cada deporte. Si no hay foto, se usa un degradado.
+// Imagen y emoji de cada deporte.
 export const ESTILO_DEPORTE = {
   futbol: { nombre: "Fútbol", emoji: "⚽", foto: fotoFutbol },
   basquet: { nombre: "Básquet", emoji: "🏀", foto: fotoBasquet },
-  voley: { nombre: "Vóley", emoji: "🏐", fondo: "from-sky-900 via-slate-900 to-zinc-950" },
-  padel: { nombre: "Pádel", emoji: "🎾", fondo: "from-blue-900 via-indigo-950 to-zinc-950" },
-  tenis: { nombre: "Tenis", emoji: "🎾", fondo: "from-lime-900 via-green-950 to-zinc-950" },
-  otro: { nombre: "Deporte", emoji: "🏅", fondo: "from-amber-900 via-stone-900 to-zinc-950" },
+  voley: { nombre: "Vóley", emoji: "🏐", foto: fotoVoley },
+  padel: { nombre: "Pádel", emoji: "🎾", foto: fotoPadel },
+  tenis: { nombre: "Tenis", emoji: "🎾", foto: fotoTenis },
+  otro: { nombre: "Deporte", emoji: "🏅", foto: fotoCanchaNoche },
 };
 
 export const normalizar = (texto = "") =>

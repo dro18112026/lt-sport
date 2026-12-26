@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { IconoLupa } from "./iconos";
-import { EncabezadoPantalla, FiltroDeportes, SinResultados, TarjetaPartido } from "./piezas";
+import { EncabezadoPantalla, FiltroDeportes, FondoFoto, SinResultados, TarjetaPartido } from "./piezas";
+import { fotoRed } from "../lib/fotos";
 import { cumpleFiltro, normalizar, ordenarPorFecha } from "../lib/deportes";
 
 export default function Explorar({ partidos, usuarioId, onVolver, onAbrir, onCrear }) {
@@ -29,8 +30,9 @@ export default function Explorar({ partidos, usuarioId, onVolver, onAbrir, onCre
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
-      <main className="max-w-md mx-auto px-5 pt-6 pb-8">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={fotoRed} />
+      <main className="relative max-w-md mx-auto px-5 pt-6 pb-8">
         <EncabezadoPantalla titulo="Explorar partidos" onVolver={onVolver} />
 
         <label className="mt-5 flex items-center gap-2 rounded-2xl border border-white/10 bg-[#1a1815] px-4 py-3 focus-within:border-[#e8b65a]/60">

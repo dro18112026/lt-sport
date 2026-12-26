@@ -1,4 +1,4 @@
-import AvisosPartidos from "../components/AvisosPartidos";
+import Campana from "../components/Campana";
 import EstadoCarga from "../components/EstadoCarga";
 import MiRecinto from "../components/MiRecinto";
 import Agenda from "../components/admin/Agenda";
@@ -13,7 +13,7 @@ const atras = () => volver("/");
 
 // "panel" es la carga de panelAdmin() y vive en App, que muestra las solicitudes en la barra.
 // vista: "inicio" | "recinto" | "canchas" | "solicitudes" | "agenda".
-export default function PaginaAdministrador({ vista, panel, solicitudes, usuario, perfil, acciones, navegacion, onCerrarSesion }) {
+export default function PaginaAdministrador({ vista, panel, solicitudes, usuario, perfil, navegacion, onCerrarSesion }) {
   const { datos } = panel;
   if (panel.error && !datos) return <EstadoCarga titulo="Tu recinto" carga={panel} onVolver={atras} />;
 
@@ -83,7 +83,7 @@ export default function PaginaAdministrador({ vista, panel, solicitudes, usuario
       perfil={perfil}
       panel={datos ?? null}
       solicitudes={solicitudes}
-      avisos={<AvisosPartidos usuarioId={usuario.id} onVerPartido={(id) => acciones.abrirPartido({ id })} onVerReserva={acciones.abrirReserva} />}
+      campana={<Campana usuarioId={usuario.id} />}
       onResponder={responder}
       onMiRecinto={irAMiRecinto}
       navegacion={navegacion}

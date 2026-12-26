@@ -136,17 +136,26 @@ describe("editar y cancelar un partido", () => {
     await screen.findByText("No puedes modificar este partido.");
   });
 
-  it("el aviso llega al inicio de los inscritos y se puede marcar como leído", async () => {
-    let avisos = [{ id: "a1", match_id: "p1", tipo: "cancelado", texto: "Se canceló el partido de Fútbol." }];
+  it("la campana cuenta lo nuevo, y al abrirla queda leído pero guardado", async () => {
+    let avisos = [
+      { id: "a1", match_id: "p1", tipo: "cancelado", texto: "Se canceló el partido de Fútbol.", created_at: new Date().toISOString(), read_at: null },
+      { id: "a0", match_id: "p1", tipo: "cambio", texto: "Cambió la hora.", created_at: "2026-01-01", read_at: "2026-01-02" },
+    ];
     respuestas.avisos = () => ({ data: avisos });
     respuestas["avisos.update"] = () => {
-      avisos = [];
+      avisos = avisos.map((a) => ({ ...a, read_at: "2026-12-24" }));
       return {};
     };
     abrir("/");
-    await screen.findByText("Se canceló el partido de Fútbol.");
-    await tocar("Entendido");
-    await waitFor(() => expect(screen.queryByText("Se canceló el partido de Fútbol.")).toBeNull());
+    await tocar("Avisos, 1 sin leer");
+    await screen.findByText("Cambió la hora.");
+    await waitFor(() => expect(hechos("avisos.update")).toHaveLength(1));
+    expect(hechos("avisos.update")[0].filtros.id).toEqual(["a1"]);
+    await screen.findByText(/^Nuevo/); // sigue destacado mientras se mira
+    fireEvent.click(screen.getByText("Se canceló el partido de Fútbol."));
+    await waitFor(() => expect(window.location.pathname).toBe("/partido/p1"));
+    ir("/");
+    await boton("Avisos");
   });
 });
 

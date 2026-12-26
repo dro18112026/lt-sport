@@ -1,4 +1,5 @@
-import { EncabezadoPantalla, Pestanas, SinResultados, TarjetaPartido } from "./piezas";
+import { EncabezadoPantalla, FondoFoto, Pestanas, SinResultados, TarjetaPartido } from "./piezas";
+import { fotoEquipo } from "../lib/fotos";
 import { ordenarPorFecha } from "../lib/deportes";
 
 export default function MisPartidos({
@@ -15,8 +16,9 @@ export default function MisPartidos({
   const visibles = ordenarPorFecha(pestana === "organizo" ? organizo : juego, "match_date");
 
   return (
-    <div className="min-h-screen bg-[#0b0a08] text-white font-display">
-      <main className="max-w-md mx-auto px-5 pt-6 pb-8">
+    <div className="relative min-h-screen bg-[#0b0a08] text-white font-display">
+      <FondoFoto foto={fotoEquipo} />
+      <main className="relative max-w-md mx-auto px-5 pt-6 pb-8">
         <EncabezadoPantalla titulo="Mis partidos" onVolver={onVolver} />
 
         <Pestanas
